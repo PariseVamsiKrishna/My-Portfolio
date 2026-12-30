@@ -24,6 +24,7 @@ Third-year B.Tech Computer Science student (2024–2028, CGPA 9.20/10) from Andh
 
 ### Projects
 
+- **[Krikbuzz Live](https://github.com/PariseVamsiKrishna/Krikbuzz-Live)**: real-time cricket match centre with AI commentary, over predictions, moderated fan chat, and grounded match Q&A (Java 21, Spring Boot, WebSocket, PostgreSQL, Next.js) · [Live app](https://krikbuzz-live-gules.vercel.app)
 - **[CogniPath](https://github.com/PariseVamsiKrishna/CogniPath)**: AI-powered learning management system with Learning Pods (FastAPI, PostgreSQL, React, RAG, Gemini API)
 - **[SupplyGraph](https://github.com/hemanthreddydaram-007/supplygraph)**: hackathon project where I built the Python backend
 - **Mess Automation Portal**: books mess meals from each student's preferences ([backend](https://github.com/PariseVamsiKrishna/spacebasic-mess-Automation) · [frontend](https://github.com/PariseVamsiKrishna/Mess-Automation-Portal-MBU))

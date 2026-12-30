@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Krikbuzz Live | Vamsi Krishna Parise</title>
+    <meta name="description"
+        content="Krikbuzz Live: a real-time cricket match centre with Java 21, Spring Boot, WebSockets, PostgreSQL, and AI features.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="home sub"><a class="skip" href="#main">Skip to content</a>
+    <header><a class="logo" href="index.html" aria-label="Vamsi Krishna Parise, home">VK</a>
+        <nav aria-label="Primary"><a href="index.html#projects">Projects</a><a
+                href="https://drive.google.com/file/d/1PUff8ELk_HWdxZVVJCypZIZAoJRj0qRI/view?usp=sharing"
+                target="_blank" rel="noopener" aria-label="Resume (PDF, opens in a new tab)">Resume</a><a
+                class="btn solid" href="contact.html">Contact</a></nav>
+    </header>
+    <main id="main">
+        <section><a class="back" href="index.html#projects">Back to projects</a>
+            <h1>Krikbuzz Live</h1><span class="badge">Live · Full-stack</span>
+            <p>Real-time cricket match centre with ball-by-ball updates, AI commentary, over predictions, moderated fan
+                chat, and grounded match Q&amp;A.</p>
+            <ul class="chips" aria-label="Tech stack">
+                <li>Java 21</li>
+                <li>Spring Boot 3.3</li>
+                <li>WebSocket</li>
+                <li>PostgreSQL</li>
+                <li>Flyway</li>
+                <li>Redis Pub/Sub</li>
+                <li>Next.js 15</li>
+                <li>TypeScript</li>
+                <li>Gemini API</li>
+            </ul>
+            <a class="btn solid" href="https://krikbuzz-live-gules.vercel.app" target="_blank" rel="noopener"
+                aria-label="Live app (opens in a new tab)">Live app</a>
+            <a class="btn" href="https://github.com/PariseVamsiKrishna/Krikbuzz-Live">Krikbuzz Live code on GitHub</a>
+        </section>
+        <section>
+            <h2>Key features</h2>
+            <ul>
+                <li><strong>Auth and roles:</strong> stateless HS512 JWT and BCrypt hashing with server-side fan and
+                    admin role checks (<code>401</code>/<code>403</code>).</li>
+                <li><strong>Live scoreboard and replay:</strong> monotonic ball sequence, legal-ball overs, both-innings
+                    scorecards and stats, highlights, and gap-free WebSocket replay after reconnect.</li>
+                <li><strong>Predictions and leaderboard:</strong> next-over run-bucket picks (<code>0-5</code>,
+                    <code>6-10</code>, <code>11+</code>), locked once the over starts, scored after the over
+                    (<code>+10</code> exact, <code>+3</code> adjacent) with live leaderboard updates.</li>
+                <li><strong>Moderated fan chat:</strong> sliding-window rate limit (5 messages / 10 s returning
+                    <code>429</code> with <code>Retry-After</code>) and two-layer moderation (regex plus Gemini check
+                    returning <code>422</code>); closed on completed matches (<code>409</code>).</li>
+                <li><strong>AI features:</strong> non-blocking 1-line ball commentary, grounded &ldquo;Ask the
+                    match&rdquo; Q&amp;A with voice input, and 3-highlight innings summaries.</li>
+                <li><strong>Leagues and Admin Studio:</strong> T20, ODI, and WTC points tables, match creator (1&ndash;500
+                    overs), toss flow, 1-tap scorer, commentary desk, and demo simulator.</li>
+                <li><strong>Offline scorecard:</strong> PWA manifest, service worker, and <code>localStorage</code>
+                    scorecard cache, plus foreground browser wicket notifications.</li>
+            </ul>
+        </section>
+        <section>
+            <h2>How the backend works</h2>
+            <ul>
+                <li>Each delivery acquires a pessimistic lock on the match row, persists with a monotonic
+                    <code>seq</code>, recalculates stats, and publishes <code>AFTER_COMMIT</code> to connected WebSocket
+                    clients.</li>
+                <li>Reconnects use Buffer-Replay-Switch: sockets buffer live events before reading missed deliveries
+                    from an in-memory replay cache (PostgreSQL fallback), deduplicate by <code>seq</code>, and switch
+                    atomically to live streaming.</li>
+                <li>AI commentary and innings summaries run with <code>@Async</code> after database commit so LLM
+                    latency never blocks the live ball feed; &ldquo;Ask the match&rdquo; reads a server-side facts
+                    snapshot with pre-computed leaders at temperature <code>0.0</code>.</li>
+                <li>Multi-instance Redis Pub/Sub bridging and a distributed simulator lock are wired behind
+                    <code>REDIS_ENABLED=true</code> (disabled by default on the single Render free instance).</li>
+            </ul>
+        </section>
+        <section>
+            <h2>Verification and deployment</h2>
+            <ul>
+                <li>Backend tests: 37/37 passing across Flyway migrations (<code>V1</code>&ndash;<code>V8</code>), RBAC,
+                    scoring, replay cache, leagues, moderation, Ask AI, and innings summaries.</li>
+                <li>Frontend checks: <code>tsc</code>, <code>eslint</code>, and <code>next build</code> passing with 0
+                    errors and 0 warnings.</li>
+                <li>Live 50-client benchmark (Render + Supabase): 50/50 cold-start WebSocket connections, 40&ndash;109 ms
+                    fan-out spread across 19 deliveries, and 5/5 dropped clients replayed with zero gaps or duplicates.
+                </li>
+                <li>Hosted on Vercel (frontend), Render Docker (backend; free-tier cold start ~2&ndash;3 min), and
+                    Supabase (PostgreSQL). Test admin credentials for evaluation are documented in the GitHub README.
+                </li>
+            </ul>
+        </section>
+    </main>
+    <footer>
+        <p>Open to Java backend internships.</p><a class="btn solid" href="contact.html">Contact me</a><a class="btn"
+            href="https://github.com/PariseVamsiKrishna">GitHub profile</a><a class="btn"
+            href="https://linkedin.com/in/vamsi-krishna-parise337a36344">LinkedIn profile</a><a class="btn"
+            href="https://leetcode.com/u/PARISEVAMSIKRISHNA">LeetCode profile</a>
+    </footer>
+</body>
+
+</html>
